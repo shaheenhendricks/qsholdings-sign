@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/logo.jpg">
+<title>QS Holdings - Sign Your Documents</title>
+<meta charset="utf-8">
+<style>
+  :root{--navy:#14306b;--blue:#0a63c9;--ink:#1f2a3d;--muted:#667089;--line:#dde2ec;--bg:#f3f5f9;--soft:#eaf0fa;--err:#b3362b}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{background:#fff;border-bottom:3px solid var(--navy);padding:10px 16px;text-align:center}
+  header img{height:64px}
+  main{max-width:520px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+  h1{font-size:21px;margin:0;color:var(--navy);text-wrap:balance}
+  .lead{color:var(--muted);margin:4px 0 0;font-size:15px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .summary{font-size:14px;background:var(--soft);border-radius:8px;padding:10px 12px}
+  details{margin-top:10px;font-size:14px}
+  summary{cursor:pointer;color:var(--blue);font-weight:600}
+  details h3{font-size:14px;margin:12px 0 6px;color:var(--navy)}
+  details p{margin:0 0 8px;color:#4a556b}
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  .sigwrap{border:2px dashed #b8c1d3;border-radius:10px;background:#fff;position:relative;touch-action:none}
+  .sigwrap canvas{display:block;width:100%;height:200px}
+  .sigwrap .line{position:absolute;left:16px;right:16px;bottom:46px;border-bottom:1px solid #d3d9e4;pointer-events:none}
+  .sigwrap .ph{position:absolute;left:0;right:0;top:40%;text-align:center;color:#b1b9ca;font-size:15px;pointer-events:none}
+  .sigrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+  .hint{font-size:13px;color:var(--muted);min-width:0}
+  .clear{background:none;border:0;color:var(--muted);text-decoration:underline;font-weight:600;padding:6px 0;font-size:14px;cursor:pointer}
+  .err{font-size:13px;color:var(--err);display:none}
+  .submit{display:block;width:100%;padding:15px;border-radius:10px;border:0;font-size:17px;font-weight:700;cursor:pointer;background:var(--navy);color:#fff}
+  .submit:disabled{opacity:.6}
+  .agree{font-size:13px;color:var(--muted);margin:0;text-align:center}
+  .center{text-align:center}
+  .tick{width:64px;height:64px;border-radius:50%;background:var(--blue);color:#fff;font-size:36px;line-height:64px;margin:6px auto 10px}
+  .notice{font-size:13px;color:var(--muted);text-align:center;margin:0}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><img id="logo" alt="QS Holdings - Clear Solutions : Better Futures"></header>
+<main>
+  <section id="loadView"><div class="card center"><p>Loading your documents…</p></div></section>
+
+  <section id="badView" class="hidden"><div class="card center">
+    <h1>This link isn't valid</h1>
+    <p>Please ask your QS Holdings consultant to send you a new link.</p>
+  </div></section>
+
+  <section id="signedView" class="hidden"><div class="card center">
+    <div class="tick">✓</div>
+    <h1>Already signed</h1>
+    <p>These documents have already been signed. Your consultant will be in touch.</p>
+  </div></section>
+
+  <section id="signView" class="hidden" style="flex-direction:column;gap:14px">
+    <div><h1 id="hello">Sign your documents</h1><p class="lead">Please sign in the box below to complete your application.</p></div>
+    <div class="card">
+      <div class="summary" id="summary"></div>
+      <details><summary>Read the documents</summary>
+        <h3>Debt Mediation Power of Attorney</h3>
+        <p id="poaDetails"></p>
+        <p>I hereby appoint QS Holdings and its authorized representatives to act on my behalf in all matters relating to debt mediation, creditor negotiations, account inquiries, settlements, debt review administration, clearance certificates and related services.</p>
+        <p>I authorize QS Holdings to obtain and submit documentation, communicate with creditors, attorneys, credit bureaus, payment distribution agencies and other relevant parties.</p>
+        <p><b>POPIA Consent:</b> I consent to the processing of my personal information for the purpose of rendering services and complying with applicable legislation.</p>
+        <h3>Debit Order Mandate</h3>
+        <p id="mandateDetails"></p>
+        <p>I hereby authorise QS Holdings and/or its nominated PDA to debit my account with the agreed monthly amount for debt mediation.</p>
+        <p>Administration and legal fees relating to the processing of paperwork and legal requirements are collected from the first two (2) payments made under this mandate, in accordance with the agreement.</p>
+        <p>I acknowledge responsibility for ensuring sufficient funds are available on the agreed debit date.</p>
+      </details>
+    </div>
+    <div class="card">
+      <label>Your signature</label>
+      <div class="sigwrap"><canvas id="sig"></canvas><div class="line"></div><div class="ph" id="sigPh">Sign here with your finger</div></div>
+      <div class="sigrow"><span class="hint" id="signerName"></span><button class="clear" id="clearSig" type="button">Clear</button></div>
+      <div class="err" id="sigErr">Please sign in the box.</div>
+    </div>
+    <div class="err" id="submitErr" style="text-align:center"></div>
+    <button class="submit" id="submitBtn" type="button">Sign &amp; submit</button>
+    <p class="agree">By signing you agree to the Debt Mediation Power of Attorney, POPIA consent and Debit Order Mandate above, signed electronically in terms of the ECT Act 25 of 2002.</p>
+  </section>
+
+  <section id="doneView" class="hidden"><div class="card center">
+    <div class="tick">✓</div>
+    <h1>Thank you, <span id="doneName"></span></h1>
+    <p>Your signed documents have been sent to QS Holdings. Your consultant will be in touch shortly.</p>
+  </div></section>
+
+  <p class="notice" id="contact"></p>
+</main>
+
+<script src="/config.js"></script>
+<script src="/js/logo.js"></script>
+<script src="/js/signature_pad.umd.min.js"></script>
+<script src="/js/jspdf.umd.min.js"></script>
+<script>
+function start(CFG) {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const C = CFG.company;
+  $("logo").src = LOGO;
+  $("contact").textContent = "Questions? Call " + C.tel + " or email " + C.email;
+  if (CFG.state === "bad") { $("badView").classList.remove("hidden"); return; }
+  if (CFG.state === "signed") { $("signedView").classList.remove("hidden"); return; }
+  $("signView").classList.remove("hidden"); $("signView").style.display = "flex";
+
+  const D = CFG.deal;
+  const ord = (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+  const num = (n) => Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const amount = "R " + num(D.amount), dayText = ord(D.debit_day) + " of each month";
+  const masked = "****" + String(D.account_number).slice(-4);
+  $("hello").textContent = "Hi " + D.client_name.split(" ")[0] + ", sign your documents";
+  $("signerName").textContent = D.client_name + " · ID " + D.id_number;
+  $("summary").innerHTML = "You are signing the <b>Debt Mediation Power of Attorney</b> and a <b>Debit Order Mandate</b> for <b>" +
+    esc(amount).replace("R ", "R&nbsp;") + "</b> per month on the <b>" + esc(ord(D.debit_day)) + "</b> from your <b>" + esc(D.bank) + "</b> account " + esc(masked) + ".";
+  $("poaDetails").innerHTML = "<b>Client:</b> " + esc(D.client_name) + " &nbsp; <b>ID:</b> " + esc(D.id_number);
+  $("mandateDetails").innerHTML = "<b>Bank:</b> " + esc(D.bank) + "<br><b>Account:</b> " + esc(masked) + " &nbsp; <b>Branch code:</b> " + esc(D.branch_code) +
+    "<br><b>Monthly amount:</b> " + esc(amount) + " &nbsp; <b>Debit date:</b> " + esc(dayText);
+
+  const net = { ip: "" };
+  (async function () {
+    try { const ctl = new AbortController(); setTimeout(() => ctl.abort(), 5000);
+      net.ip = (await (await fetch("https://api.ipify.org?format=json", { signal: ctl.signal })).json()).ip || ""; } catch (e) {}
+  })();
+
+  // ---------- Signature ----------
+  const canvas = $("sig");
+  const pad = new SignaturePad(canvas, { penColor: "#0b2a6b", minWidth: 0.9, maxWidth: 2.6 });
+  function fit() {
+    const data = pad.toData(), r = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = canvas.offsetWidth * r; canvas.height = canvas.offsetHeight * r;
+    canvas.getContext("2d").scale(r, r); pad.clear(); if (data.length) pad.fromData(data);
+  }
+  window.addEventListener("resize", fit); fit();
+  pad.addEventListener("beginStroke", () => { $("sigErr").style.display = "none"; $("sigPh").classList.add("hidden"); });
+  $("clearSig").addEventListener("click", () => { pad.clear(); $("sigPh").classList.remove("hidden"); });
+  function trimmedSignature() {
+    const ctx = canvas.getContext("2d"), w = canvas.width, h = canvas.height, px = ctx.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 10) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    x0 = Math.max(0, x0 - 8); y0 = Math.max(0, y0 - 8); x1 = Math.min(w, x1 + 8); y1 = Math.min(h, y1 + 8);
+    const out = document.createElement("canvas"), s = Math.min(1, 600 / (x1 - x0));
+    out.width = Math.round((x1 - x0) * s); out.height = Math.round((y1 - y0) * s);
+    out.getContext("2d").drawImage(canvas, x0, y0, x1 - x0, y1 - y0, 0, 0, out.width, out.height);
+    return { url: out.toDataURL("image/png"), w: out.width, h: out.height };
+  }
+  async function sha256(t) {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+
+  // ---------- PDF: the QS Holdings forms as they are, filled in and signed ----------
+  function buildPdf(d, sig) {
+    const doc = new window.jspdf.jsPDF({ unit: "mm", format: "letter", compress: true });
+    const W = 215.9, X = 32, R = 190, TOTAL = 3;
+    const LOGO_W = 70, LOGO_H = 70 * 336 / 560;
+    function logo(y) { doc.addImage(LOGO, "JPEG", (W - LOGO_W) / 2, y, LOGO_W, LOGO_H, "logo", "FAST"); return y + LOGO_H; }
+    function centred(t, y, size, bold, underline) {
+      doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size); doc.text(t, W / 2, y, { align: "center" });
+      if (underline) { const tw = doc.getTextWidth(t); doc.setLineWidth(0.3); doc.line(W / 2 - tw / 2, y + 1, W / 2 + tw / 2, y + 1); }
+    }
+    function field(label, value, y, size, lineW) {
+      doc.setFont("helvetica", "bold"); doc.setFontSize(size); doc.text(label, X, y);
+      const x = X + doc.getTextWidth(label) + 2;
+      doc.setFont("helvetica", "normal"); doc.text(String(value || ""), x + 1, y - 0.7);
+      doc.setLineWidth(0.25); doc.line(x, y + 1.2, x + lineW, y + 1.2);
+      return y + size * 0.62;
+    }
+    function para(t, y, size, gap) {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(size);
+      const lines = doc.splitTextToSize(t, R - X); doc.text(lines, X, y, { lineHeightFactor: 1.5 });
+      return y + lines.length * size * 0.3528 * 1.5 + gap;
+    }
+    function sign(label, y, size) {
+      doc.setFont("helvetica", "bold"); doc.setFontSize(size); doc.text(label, X, y);
+      const x = X + doc.getTextWidth(label) + 2, sw = Math.min(52, 15 * sig.w / sig.h), sh = sw * sig.h / sig.w;
+      doc.addImage(sig.url, "PNG", x + 2, y - sh + 1.5, sw, sh, "sig", "FAST");
+      doc.setLineWidth(0.25); doc.line(x, y + 1.2, x + 60, y + 1.2);
+      return field("Date:", d.date_long, y + size * 0.62, size, 70);
+    }
+    function foot(p) {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(120);
+      doc.text("Signed electronically | Ref " + d.reference + " | " + d.signed_at + " | Page " + p + " of " + TOTAL, W / 2, 270, { align: "center" });
+      doc.setTextColor(0);
+    }
+
+    // Page 1 - Debt Mediation Power of Attorney
+    let y = logo(10) + 14;
+    centred("DEBT MEDIATION POWER OF ATTORNEY", y, 13, true, true); y += 10;
+    centred(C.name, y, 11.5, true, false); y += 9;
+    centred("Tel: " + C.poaTel, y, 9.5, true, true); y += 17;
+    y = field("Client Name:", d.client_name, y, 12.5, 75);
+    y = field("ID Number:", d.id_number, y, 12.5, 75);
+    y = field("Contact Number:", d.cell, y, 12.5, 65) + 1;
+    y = para("I hereby appoint QS Holdings and its authorized representatives to act on my behalf in all matters relating to debt mediation, creditor negotiations, account inquiries, settlements, debt review administration, clearance certificates and related services.", y, 11.5, 4);
+    y = para("I authorize QS Holdings to obtain and submit documentation, communicate with creditors, attorneys, credit bureaus, payment distribution agencies and other relevant parties.", y, 11.5, 4);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(11.5); doc.text("POPIA", X, y);
+    const pw = doc.getTextWidth("POPIA "); doc.setFont("helvetica", "normal");
+    const pl = doc.splitTextToSize("Consent: I consent to the processing of my personal information for the purpose of rendering services and complying with applicable legislation.", R - X - pw);
+    doc.text(pl[0], X + pw, y);
+    if (pl.length > 1) doc.text(doc.splitTextToSize(pl.slice(1).join(" "), R - X), X, y + 6.1, { lineHeightFactor: 1.5 });
+    sign("Client Signature:", y + 22, 12.5);
+    foot(1);
+
+    // Page 2 - Debit Order Mandate
+    doc.addPage();
+    y = logo(8) + 9;
+    centred("DEBIT ORDER MANDATE", y, 11.5, true, true); y += 11;
+    centred("Email: " + C.email + " | Tel: " + C.tel, y, 8.5, false, false); y += 15;
+    [["Account Holder:", d.client_name, 75], ["ID Number:", d.id_number, 80], ["Bank:", d.bank, 65], ["Account Number:", d.account_number, 70],
+     ["Branch Code:", d.branch_code, 70], ["Monthly Amount: R", num(d.amount), 70], ["Debit Date:", d.debit_text, 80]]
+      .forEach(([k, v, w]) => { y = field(k, v, y, 9.5, w) + 3.4; });
+    y += 4;
+    y = para("I hereby authorise QS Holdings and/or its nominated PDA to debit my account with the agreed monthly amount for debt mediation.", y, 9, 4);
+    y = para("Administration and legal fees relating to the processing of paperwork and legal requirements are collected from the first two (2) payments made under this mandate, in accordance with the agreement.", y, 9, 4);
+    y = para("I acknowledge responsibility for ensuring sufficient funds are available on the agreed debit date.", y, 9, 10);
+    sign("Account Holder Signature:", y, 9.5);
+    foot(2);
+
+    // Page 3 - Electronic signature certificate
+    doc.addPage();
+    doc.addImage(LOGO, "JPEG", X, 12, 46, 46 * 336 / 560, "logo", "FAST");
+    y = 50;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.text("Electronic Signature Certificate", X, y);
+    y += 6; doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(90);
+    doc.text("Record of the electronic signing of the documents in this file.", X, y); doc.setTextColor(0);
+    y += 10;
+    [
+      ["Documents", "1. Debt Mediation Power of Attorney (incl. POPIA consent); 2. Debit Order Mandate"],
+      ["Reference", d.reference], ["Consultant", d.consultant || "-"],
+      ["Signed by", d.client_name], ["ID number", d.id_number], ["Link sent to", d.cell || "-"],
+      ["Signed at", d.signed_at], ["Signed at (UTC)", d.signed_at_utc], ["IP address", d.ip || "Not available"],
+      ["Signing method", "Hand-drawn signature on the client's own device via a personal link sent by QS Holdings. Before signing, the client was shown the terms of both documents and the statement: \"By signing you agree to the Debt Mediation Power of Attorney, POPIA consent and Debit Order Mandate, signed electronically in terms of the ECT Act 25 of 2002.\""],
+      ["Device", d.ua],
+      ["Document fingerprint", "SHA-256 " + d.hash]
+    ].forEach(([k, v]) => {
+      doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.text(k, X, y);
+      doc.setFont("helvetica", "normal");
+      const lines = doc.splitTextToSize(String(v), R - X - 42); doc.text(lines, X + 42, y);
+      y += lines.length * 4.6 + 2.6;
+    });
+    y += 4; doc.setFont("helvetica", "bold"); doc.text("Signature", X, y);
+    const sw = Math.min(60, 22 * sig.w / sig.h);
+    doc.addImage(sig.url, "PNG", X + 42, y - 4, sw, sw * sig.h / sig.w, "sig", "FAST");
+    foot(3);
+    return doc;
+  }
+
+  // ---------- Submit ----------
+  $("submitBtn").addEventListener("click", async () => {
+    const btn = $("submitBtn"), errEl = $("submitErr");
+    errEl.style.display = "none";
+    if (pad.isEmpty()) { $("sigErr").style.display = "block"; return; }
+    btn.disabled = true; btn.textContent = "Submitting… please wait";
+    const fail = () => {
+      errEl.textContent = "We couldn't send your documents. Please check your internet connection and tap Sign & submit again. If it keeps failing, call " + C.tel + ".";
+      errEl.style.display = "block"; btn.disabled = false; btn.textContent = "Sign & submit";
+    };
+    try {
+      const now = new Date(), tz = "Africa/Johannesburg";
+      const d = Object.assign({}, D, {
+        debit_text: dayText, ip: net.ip, ua: navigator.userAgent,
+        date_long: now.toLocaleDateString("en-GB", { timeZone: tz, day: "2-digit", month: "long", year: "numeric" }),
+        signed_at: now.toLocaleString("en-GB", { timeZone: tz, dateStyle: "long", timeStyle: "medium" }) + " (SAST)",
+        signed_at_utc: now.toISOString()
+      });
+      const sig = trimmedSignature();
+      d.hash = await sha256(JSON.stringify(d) + sig.url);
+      const pdf = buildPdf(d, sig).output("datauristring");
+      qsApi({ action: "submit", token: CFG.token, pdf: pdf.slice(pdf.indexOf(",") + 1), signed_at: d.signed_at, ip: d.ip, hash: d.hash,
+          monthly_amount: amount, debit_day: dayText })
+        .then((res) => {
+          if (!res || !res.ok) return fail();
+          $("doneName").textContent = D.client_name.split(" ")[0];
+          $("signView").classList.add("hidden"); $("signView").style.display = "none";
+          $("doneView").classList.remove("hidden"); window.scrollTo(0, 0);
+        })
+        .catch(fail);
+    } catch (e) { console.error(e); fail(); }
+  });
+}
+
+// ---------- Load this client's documents ----------
+(function () {
+  const token = (new URLSearchParams(location.search).get("t") || location.pathname.replace(/^\/+|\/+$/g, "")).toLowerCase();
+  const show = (cfg) => { document.getElementById("loadView").classList.add("hidden"); start(cfg); };
+  if (!/^[a-f0-9]{10}$/.test(token)) return show({ company: QS.company, state: "bad" });
+  qsApi({ action: "deal", t: token })
+    .then((r) => show({ company: QS.company, state: r.state, token: token, deal: r.deal }))
+    .catch(() => {
+      document.getElementById("loadView").innerHTML = '<div class="card center"><h1>Couldn\'t load your documents</h1><p>Please check your internet connection and open the link again.</p></div>';
+    });
+})();
+</script>
+</body>
+</html>
