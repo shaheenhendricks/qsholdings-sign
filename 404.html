@@ -289,6 +289,10 @@ function start(CFG) {
 (function () {
   const token = (new URLSearchParams(location.search).get("t") || location.pathname.replace(/^\/+|\/+$/g, "")).toLowerCase();
   const show = (cfg) => { document.getElementById("loadView").classList.add("hidden"); start(cfg); };
+  if (!token || token === "index.html") {
+    document.getElementById("loadView").innerHTML = '<div class="card center"><h1>QS Holdings document signing</h1><p>Please open the personal link your QS Holdings consultant sent you by SMS or WhatsApp.</p></div>';
+    return;
+  }
   if (!/^[a-f0-9]{10}$/.test(token)) return show({ company: QS.company, state: "bad" });
   qsApi({ action: "deal", t: token })
     .then((r) => show({ company: QS.company, state: r.state, token: token, deal: r.deal }))
