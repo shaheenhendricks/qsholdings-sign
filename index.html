@@ -72,14 +72,14 @@
     <div class="card">
       <div class="summary" id="summary"></div>
       <details><summary>Read the documents</summary>
-        <h3>Debt Mediation Power of Attorney</h3>
+        <h3><span class="prodT">Debt Mediation</span> Power of Attorney</h3>
         <p id="poaDetails"></p>
-        <p>I hereby appoint QS Holdings and its authorized representatives to act on my behalf in all matters relating to debt mediation, creditor negotiations, account inquiries, settlements, debt review administration, clearance certificates and related services.</p>
+        <p>I hereby appoint QS Holdings and its authorized representatives to act on my behalf in all matters relating to <span class="prodW">debt mediation</span>, creditor negotiations, account inquiries, settlements, debt review administration, clearance certificates and related services.</p>
         <p>I authorize QS Holdings to obtain and submit documentation, communicate with creditors, attorneys, credit bureaus, payment distribution agencies and other relevant parties.</p>
         <p><b>POPIA Consent:</b> I consent to the processing of my personal information for the purpose of rendering services and complying with applicable legislation.</p>
         <h3>Debit Order Mandate</h3>
         <p id="mandateDetails"></p>
-        <p>I hereby authorise QS Holdings and/or its nominated PDA to debit my account with the agreed monthly amount for debt mediation.</p>
+        <p>I hereby authorise QS Holdings and/or its nominated PDA to debit my account with the agreed monthly amount for <span class="prodW">debt mediation</span>.</p>
         <p>Administration and legal fees relating to the processing of paperwork and legal requirements are collected from the first two (2) payments made under this mandate, in accordance with the agreement.</p>
         <p>I acknowledge responsibility for ensuring sufficient funds are available on the agreed debit date.</p>
       </details>
@@ -92,7 +92,7 @@
     </div>
     <div class="err" id="submitErr" style="text-align:center"></div>
     <button class="submit" id="submitBtn" type="button">Sign &amp; submit</button>
-    <p class="agree">By signing you agree to the Debt Mediation Power of Attorney, POPIA consent and Debit Order Mandate above, signed electronically in terms of the ECT Act 25 of 2002.</p>
+    <p class="agree">By signing you agree to the <span class="prodT">Debt Mediation</span> Power of Attorney, POPIA consent and Debit Order Mandate above, signed electronically in terms of the ECT Act 25 of 2002.</p>
   </section>
 
   <section id="doneView" class="hidden"><div class="card center">
@@ -138,6 +138,9 @@ function start(CFG) {
   $("signView").classList.remove("hidden"); $("signView").style.display = "flex";
 
   const D = CFG.deal;
+  const P = D.product === "rem" ? { title: "Debt Removal", word: "debt removal" } : { title: "Debt Mediation", word: "debt mediation" };
+  document.querySelectorAll(".prodT").forEach((e) => (e.textContent = P.title));
+  document.querySelectorAll(".prodW").forEach((e) => (e.textContent = P.word));
   const ord = (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
   const num = (n) => Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -146,7 +149,7 @@ function start(CFG) {
   $("hello").textContent = "Hi " + D.client_name.split(" ")[0] + ", sign your documents";
   $("signerName").textContent = D.client_name + " · ID " + D.id_number;
   const inst = D.instalments ? " for <b>" + esc(D.instalments) + " instalments</b>" : "";
-  $("summary").innerHTML = "You are signing the <b>Debt Mediation Power of Attorney</b> and a <b>Debit Order Mandate</b> for <b>" +
+  $("summary").innerHTML = "You are signing the <b>" + P.title + " Power of Attorney</b> and a <b>Debit Order Mandate</b> for <b>" +
     esc(amount).replace("R ", "R&nbsp;") + "</b> per month" + inst + " on the <b>" + esc(ord(D.debit_day)) + "</b> from your <b>" + esc(D.bank) + "</b> account " + esc(masked) + ".";
   $("poaDetails").innerHTML = "<b>Client:</b> " + esc(D.client_name) + " &nbsp; <b>ID:</b> " + esc(D.id_number);
   $("mandateDetails").innerHTML = "<b>Bank:</b> " + esc(D.bank) + "<br><b>Account:</b> " + esc(masked) + " &nbsp; <b>Branch code:</b> " + esc(D.branch_code) +
@@ -222,13 +225,13 @@ function start(CFG) {
 
     // Page 1 - Debt Mediation Power of Attorney
     let y = logo(10) + 14;
-    centred("DEBT MEDIATION POWER OF ATTORNEY", y, 13, true, true); y += 10;
+    centred(P.title.toUpperCase() + " POWER OF ATTORNEY", y, 13, true, true); y += 10;
     centred(C.name, y, 11.5, true, false); y += 9;
     centred("Tel: " + C.poaTel, y, 9.5, true, true); y += 17;
     y = field("Client Name:", d.client_name, y, 12.5, 75);
     y = field("ID Number:", d.id_number, y, 12.5, 75);
     y = field("Contact Number:", d.cell, y, 12.5, 65) + 1;
-    y = para("I hereby appoint QS Holdings and its authorized representatives to act on my behalf in all matters relating to debt mediation, creditor negotiations, account inquiries, settlements, debt review administration, clearance certificates and related services.", y, 11.5, 4);
+    y = para("I hereby appoint QS Holdings and its authorized representatives to act on my behalf in all matters relating to " + P.word + ", creditor negotiations, account inquiries, settlements, debt review administration, clearance certificates and related services.", y, 11.5, 4);
     y = para("I authorize QS Holdings to obtain and submit documentation, communicate with creditors, attorneys, credit bureaus, payment distribution agencies and other relevant parties.", y, 11.5, 4);
     doc.setFont("helvetica", "bold"); doc.setFontSize(11.5); doc.text("POPIA", X, y);
     const pw = doc.getTextWidth("POPIA "); doc.setFont("helvetica", "normal");
@@ -248,7 +251,7 @@ function start(CFG) {
       .concat(d.instalments ? [["Number of Instalments:", String(d.instalments), 60]] : []).concat([["Debit Date:", d.debit_text, 80]])
       .forEach(([k, v, w]) => { y = field(k, v, y, 9.5, w) + 3.4; });
     y += 4;
-    y = para("I hereby authorise QS Holdings and/or its nominated PDA to debit my account with the agreed monthly amount for debt mediation.", y, 9, 4);
+    y = para("I hereby authorise QS Holdings and/or its nominated PDA to debit my account with the agreed monthly amount for " + P.word + ".", y, 9, 4);
     y = para("Administration and legal fees relating to the processing of paperwork and legal requirements are collected from the first two (2) payments made under this mandate, in accordance with the agreement.", y, 9, 4);
     y = para("I acknowledge responsibility for ensuring sufficient funds are available on the agreed debit date.", y, 9, 10);
     sign("Account Holder Signature:", y, 9.5);
@@ -263,11 +266,11 @@ function start(CFG) {
     doc.text("Record of the electronic signing of the documents in this file.", X, y); doc.setTextColor(0);
     y += 10;
     [
-      ["Documents", "1. Debt Mediation Power of Attorney (incl. POPIA consent); 2. Debit Order Mandate"],
+      ["Documents", "1. " + P.title + " Power of Attorney (incl. POPIA consent); 2. Debit Order Mandate"],
       ["Reference", d.reference], ["Consultant", d.consultant || "-"],
       ["Signed by", d.client_name], ["ID number", d.id_number], ["Link sent to", d.cell || "-"],
       ["Signed at", d.signed_at], ["Signed at (UTC)", d.signed_at_utc], ["IP address", d.ip || "Not available"],
-      ["Signing method", "Hand-drawn signature on the client's own device via a personal link sent by QS Holdings. Before signing, the client was shown the terms of both documents and the statement: \"By signing you agree to the Debt Mediation Power of Attorney, POPIA consent and Debit Order Mandate, signed electronically in terms of the ECT Act 25 of 2002.\""],
+      ["Signing method", "Hand-drawn signature on the client's own device via a personal link sent by QS Holdings. Before signing, the client was shown the terms of both documents and the statement: \"By signing you agree to the " + P.title + " Power of Attorney, POPIA consent and Debit Order Mandate, signed electronically in terms of the ECT Act 25 of 2002.\""],
       ["Device", d.ua],
       ["Document fingerprint", "SHA-256 " + d.hash]
     ].forEach(([k, v]) => {

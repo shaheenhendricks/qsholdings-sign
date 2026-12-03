@@ -49,6 +49,10 @@
     <input id="consultant" autocomplete="name">
     <div class="err" id="consultantErr">Enter your name.</div>
 
+    <p class="sec">Product</p>
+    <label for="product">What is the client signing for?</label>
+    <select id="product"><option value="rem" selected>Debt removal</option><option value="med">Debt mediation</option></select>
+
     <p class="sec">Client</p>
     <label for="fullname">Full name and surname</label>
     <input id="fullname" autocomplete="off">
@@ -172,13 +176,13 @@
         err("serverErr", true);
     };
     qsApi({ action: "create", pin: pin, reference: $("ref").value.trim(), consultant, client_name: fullname, id_number: idno, cell,
-        bank, account_type: $("acctype").value, account_number: accno, branch_code: branch, amount, debit_day: +day, instalments: inst })
+        bank, account_type: $("acctype").value, account_number: accno, branch_code: branch, amount, debit_day: +day, instalments: inst, product: $("product").value })
       .then((res) => {
         if (!res.ok) return failed({ message: res.error });
         btn.disabled = false; btn.textContent = "Create link";
         cellIntl = "27" + cell.slice(1);
         $("msg").value = "Hi " + fullname.split(" ")[0] + ", this is " + consultant.split(" ")[0] + " from QS Holdings. " +
-          "Please tap the link below to sign your Power of Attorney and Debit Order Mandate:\n" + res.url + "\nQueries: " + CFG.company.tel;
+          "Please tap the link below to sign your " + ($("product").value === "rem" ? "Debt Removal" : "Debt Mediation") + " Power of Attorney and Debit Order Mandate:\n" + res.url + "\nQueries: " + CFG.company.tel;
         $("link").textContent = res.url;
         updateButtons();
         $("formCard").classList.add("hidden"); $("out").classList.remove("hidden");
