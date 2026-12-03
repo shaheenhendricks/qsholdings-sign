@@ -82,6 +82,9 @@
       <div><label for="day">Debit date</label><select id="day"><option value="">Day</option></select>
         <div class="err" id="dayErr">Select a day.</div></div>
     </div>
+    <label for="inst">Number of instalments</label>
+    <input id="inst" inputmode="numeric" maxlength="3" placeholder="e.g. 60">
+    <div class="err" id="instErr">Enter the number of instalments (1 to 360).</div>
     <div class="err" id="serverErr" style="text-align:center"></div>
     <button class="primary" id="make" type="button">Create link</button>
   </div>
@@ -155,6 +158,8 @@
     ok = err("branchErr", !/^\d{6}$/.test(branch)) && ok;
     ok = err("amountErr", !(amount > 0)) && ok;
     ok = err("dayErr", !day) && ok;
+    const inst = parseInt(($("inst").value || "").replace(/\D/g, ""), 10);
+    ok = err("instErr", !(inst >= 1 && inst <= 360)) && ok;
     err("serverErr", false);
     if (!ok) return;
     try { localStorage.setItem("qs_consultant", consultant); localStorage.setItem("qs_pin", pin); } catch (e) {}
@@ -167,7 +172,7 @@
         err("serverErr", true);
     };
     qsApi({ action: "create", pin: pin, reference: $("ref").value.trim(), consultant, client_name: fullname, id_number: idno, cell,
-        bank, account_type: $("acctype").value, account_number: accno, branch_code: branch, amount, debit_day: +day })
+        bank, account_type: $("acctype").value, account_number: accno, branch_code: branch, amount, debit_day: +day, instalments: inst })
       .then((res) => {
         if (!res.ok) return failed({ message: res.error });
         btn.disabled = false; btn.textContent = "Create link";
@@ -198,7 +203,7 @@
   $("copyMsg").addEventListener("click", () => copy($("msg").value, $("msg")));
   $("copyLink").addEventListener("click", () => copy($("link").textContent, $("link")));
   $("another").addEventListener("click", () => {
-    ["fullname","idno","cell","ref","accno","branch","amount","bank_other"].forEach((id) => $(id).value = "");
+    ["fullname","idno","cell","ref","accno","branch","amount","bank_other","inst"].forEach((id) => $(id).value = "");
     $("bank").value = ""; $("day").value = ""; $("bank_other").classList.add("hidden");
     $("out").classList.add("hidden"); $("formCard").classList.remove("hidden"); window.scrollTo(0, 0);
   });

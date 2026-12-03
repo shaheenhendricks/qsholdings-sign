@@ -37,6 +37,18 @@
   .tick{width:64px;height:64px;border-radius:50%;background:var(--blue);color:#fff;font-size:36px;line-height:64px;margin:6px auto 10px}
   .notice{font-size:13px;color:var(--muted);text-align:center;margin:0}
   .hidden{display:none!important}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:140px;border:2px dashed #b8c1d3;border-radius:12px;background:#fff;cursor:pointer;text-align:center;padding:10px;min-width:0}
+  .tile:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+  .tile input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+  .tile .plus{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-size:30px;line-height:42px;font-weight:300}
+  .tile .t{font-weight:700;font-size:14px;color:var(--navy)}
+  .tile .s{font-size:12px;color:var(--muted)}
+  .tile.done{border-style:solid;border-color:#1e7b3c;background:#eef8f1}
+  .tile.done .plus{background:#1e7b3c;font-size:24px}
+  .tile.busy{opacity:.7}
+  .docs-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+  @media (max-width:360px){ .tiles{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -51,8 +63,8 @@
 
   <section id="signedView" class="hidden"><div class="card center">
     <div class="tick">✓</div>
-    <h1>Already signed</h1>
-    <p>These documents have already been signed. Your consultant will be in touch.</p>
+    <h1>Your documents are signed</h1>
+    <p>Thank you<span id="signedName"></span>. You can add or update your ID and payslip or bank statements below at any time.</p>
   </div></section>
 
   <section id="signView" class="hidden" style="flex-direction:column;gap:14px">
@@ -87,6 +99,19 @@
     <div class="tick">✓</div>
     <h1>Thank you, <span id="doneName"></span></h1>
     <p>Your signed documents have been sent to QS Holdings. Your consultant will be in touch shortly.</p>
+    <p class="docs-note">Please add your ID and payslip or bank statements below if you haven't yet. You can also open this link again later to add them.</p>
+  </div></section>
+
+  <section id="docsView" class="hidden"><div class="card">
+    <h2 style="font-size:18px;margin:0;color:var(--navy)">Your supporting documents</h2>
+    <p class="docs-note" style="margin-top:4px">Tap a box to add a photo or PDF. You can come back to this link to add them later.</p>
+    <div class="tiles">
+      <label class="tile" id="tile_id"><input type="file" id="file_id" accept="image/*,application/pdf" aria-label="Add a copy of your ID">
+        <span class="plus">+</span><span class="t">Copy of ID</span><span class="s" id="st_id">Photo or PDF</span></label>
+      <label class="tile" id="tile_pay"><input type="file" id="file_pay" accept="image/*,application/pdf" multiple aria-label="Add payslip or bank statements">
+        <span class="plus">+</span><span class="t">Payslip / bank statement</span><span class="s" id="st_pay">Photos or PDFs</span></label>
+    </div>
+    <div class="err" id="docErr" style="margin-top:8px"></div>
   </div></section>
 
   <p class="notice" id="contact"></p>
@@ -104,7 +129,12 @@ function start(CFG) {
   $("logo").src = LOGO;
   $("contact").textContent = "Questions? Call " + C.tel + " or email " + C.email;
   if (CFG.state === "bad") { $("badView").classList.remove("hidden"); return; }
-  if (CFG.state === "signed") { $("signedView").classList.remove("hidden"); return; }
+  if (CFG.state === "signed") {
+    $("signedView").classList.remove("hidden");
+    if (CFG.deal) $("signedName").textContent = ", " + CFG.deal.client_name.split(" ")[0];
+    setupDocs(CFG); return;
+  }
+  setupDocs(CFG);
   $("signView").classList.remove("hidden"); $("signView").style.display = "flex";
 
   const D = CFG.deal;
@@ -115,11 +145,12 @@ function start(CFG) {
   const masked = "****" + String(D.account_number).slice(-4);
   $("hello").textContent = "Hi " + D.client_name.split(" ")[0] + ", sign your documents";
   $("signerName").textContent = D.client_name + " · ID " + D.id_number;
+  const inst = D.instalments ? " for <b>" + esc(D.instalments) + " instalments</b>" : "";
   $("summary").innerHTML = "You are signing the <b>Debt Mediation Power of Attorney</b> and a <b>Debit Order Mandate</b> for <b>" +
-    esc(amount).replace("R ", "R&nbsp;") + "</b> per month on the <b>" + esc(ord(D.debit_day)) + "</b> from your <b>" + esc(D.bank) + "</b> account " + esc(masked) + ".";
+    esc(amount).replace("R ", "R&nbsp;") + "</b> per month" + inst + " on the <b>" + esc(ord(D.debit_day)) + "</b> from your <b>" + esc(D.bank) + "</b> account " + esc(masked) + ".";
   $("poaDetails").innerHTML = "<b>Client:</b> " + esc(D.client_name) + " &nbsp; <b>ID:</b> " + esc(D.id_number);
   $("mandateDetails").innerHTML = "<b>Bank:</b> " + esc(D.bank) + "<br><b>Account:</b> " + esc(masked) + " &nbsp; <b>Branch code:</b> " + esc(D.branch_code) +
-    "<br><b>Monthly amount:</b> " + esc(amount) + " &nbsp; <b>Debit date:</b> " + esc(dayText);
+    "<br><b>Monthly amount:</b> " + esc(amount) + (D.instalments ? " &nbsp; <b>Instalments:</b> " + esc(D.instalments) : "") + " &nbsp; <b>Debit date:</b> " + esc(dayText);
 
   const net = { ip: "" };
   (async function () {
@@ -213,7 +244,8 @@ function start(CFG) {
     centred("DEBIT ORDER MANDATE", y, 11.5, true, true); y += 11;
     centred("Email: " + C.email + " | Tel: " + C.tel, y, 8.5, false, false); y += 15;
     [["Account Holder:", d.client_name, 75], ["ID Number:", d.id_number, 80], ["Bank:", d.bank, 65], ["Account Number:", d.account_number, 70],
-     ["Branch Code:", d.branch_code, 70], ["Monthly Amount: R", num(d.amount), 70], ["Debit Date:", d.debit_text, 80]]
+     ["Branch Code:", d.branch_code, 70], ["Monthly Amount: R", num(d.amount), 70]]
+      .concat(d.instalments ? [["Number of Instalments:", String(d.instalments), 60]] : []).concat([["Debit Date:", d.debit_text, 80]])
       .forEach(([k, v, w]) => { y = field(k, v, y, 9.5, w) + 3.4; });
     y += 4;
     y = para("I hereby authorise QS Holdings and/or its nominated PDA to debit my account with the agreed monthly amount for debt mediation.", y, 9, 4);
@@ -285,6 +317,62 @@ function start(CFG) {
   });
 }
 
+// ---------- Supporting documents (ID, payslip / bank statements) ----------
+function setupDocs(CFG) {
+  const $ = (id) => document.getElementById(id);
+  $("docsView").classList.remove("hidden");
+  const MAX = 8 * 1024 * 1024;
+  function show(docs) {
+    docs = docs || {};
+    $("tile_id").classList.toggle("done", !!docs.id);
+    $("tile_id").querySelector(".plus").textContent = docs.id ? "✓" : "+";
+    $("st_id").textContent = docs.id ? "Received · tap to replace" : "Photo or PDF";
+    const n = docs.pay || 0;
+    $("tile_pay").classList.toggle("done", n > 0);
+    $("tile_pay").querySelector(".plus").textContent = n ? "✓" : "+";
+    $("st_pay").textContent = n ? n + " file" + (n > 1 ? "s" : "") + " received · tap to add more" : "Photos or PDFs";
+  }
+  show(CFG.docs);
+  const readAsDataUrl = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+  async function prepare(file) {
+    if (/^image\//.test(file.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(file.name)) {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      return { mime: "image/jpeg", ext: "jpg", data: c.toDataURL("image/jpeg", 0.82).split(",")[1] };
+    }
+    if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+      if (file.size > MAX) throw new Error("That PDF is larger than 8 MB. Please take a photo instead.");
+      return { mime: "application/pdf", ext: "pdf", data: (await readAsDataUrl(file)).split(",")[1] };
+    }
+    throw new Error("Please choose a photo or a PDF.");
+  }
+  ["id", "pay"].forEach((kind) => {
+    $("file_" + kind).addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []); e.target.value = "";
+      if (!files.length) return;
+      const tile = $("tile_" + kind), st = $("st_" + kind), err = $("docErr");
+      err.style.display = "none"; tile.classList.add("busy");
+      try {
+        for (let i = 0; i < files.length; i++) {
+          st.textContent = "Uploading" + (files.length > 1 ? " " + (i + 1) + " of " + files.length : "") + "…";
+          const f = await prepare(files[i]);
+          const r = await qsApi({ action: "upload", token: CFG.token, kind: kind, mime: f.mime, ext: f.ext, data: f.data });
+          if (!r || !r.ok) throw new Error((r && r.error) || "Upload failed.");
+          show(r.docs);
+        }
+      } catch (x) {
+        err.textContent = (x && x.message && !/fetch|network/i.test(x.message) ? x.message : "We couldn't upload that file. Please check your connection and try again.");
+        err.style.display = "block";
+        st.textContent = "Tap to try again";
+      } finally { tile.classList.remove("busy"); }
+    });
+  });
+}
+
 // ---------- Load this client's documents ----------
 (function () {
   const token = (new URLSearchParams(location.search).get("t") || location.pathname.replace(/^\/+|\/+$/g, "")).toLowerCase();
@@ -295,7 +383,7 @@ function start(CFG) {
   }
   if (!/^[a-f0-9]{10}$/.test(token)) return show({ company: QS.company, state: "bad" });
   qsApi({ action: "deal", t: token })
-    .then((r) => show({ company: QS.company, state: r.state, token: token, deal: r.deal }))
+    .then((r) => show({ company: QS.company, state: r.state, token: token, deal: r.deal, docs: r.docs }))
     .catch(() => {
       document.getElementById("loadView").innerHTML = '<div class="card center"><h1>Couldn\'t load your documents</h1><p>Please check your internet connection and open the link again.</p></div>';
     });
